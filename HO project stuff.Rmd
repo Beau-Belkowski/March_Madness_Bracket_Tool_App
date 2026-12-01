@@ -1,0 +1,220 @@
+---
+title: "HO project stuff"
+author: "Beau Belkowski"
+date: '2024-02-26'
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+bball <- read.csv("cbb.csv")
+bball
+bball$SEED <- as.factor(bball$SEED)
+#bball$POSTSEASON <- as.factor(bball$POSTSEASON)
+```
+```{r}
+library(tidyverse)
+library(ggplot2)
+bball1 <- bball %>%
+  filter(YEAR == "2019")
+
+ggplot(bball1, aes(x = ADJDE, y = ADJOE, color = POSTSEASON)) + geom_point()
+```
+```{r}
+ggplot(bball1, aes(x = ORB, y = DRB, color = POSTSEASON)) + geom_point()
+```
+```{r}
+ggplot(bball1, aes(x = FTR, y = FTRD, color = POSTSEASON)) + geom_point()
+```
+```{r}
+ggplot(bball1, aes(x = ADJ_T, y = WAB, color = POSTSEASON)) + geom_point()
+```
+
+```{r}
+ggplot(bball1, aes(x = WAB, y = BARTHAG , color = POSTSEASON)) + geom_point()
+```
+```{r}
+ggplot(bball1, aes(x = TOR, y = TORD, color = POSTSEASON)) + geom_point()
+```
+
+```{r}
+champs <- bball %>%
+  #select(ADJOE, ADJDE, BARTHAG) %>%
+  filter(POSTSEASON == "Champions") 
+  
+champ_ADJOE <- mean(champs$ADJOE)
+champ_ADJDE <- mean(champs$ADJDE)
+champ_BARTHAG <- mean(champs$BARTHAG)
+
+ggplot(bball, aes(x = ADJOE))+
+  geom_histogram()+
+  geom_vline(xintercept = champ_ADJOE, color = 'red')
+
+ggplot(bball, aes(x = ADJDE))+
+  geom_histogram()+
+  geom_vline(xintercept = champ_ADJDE, color = 'red')
+
+ggplot(bball, aes(x = BARTHAG))+
+  geom_histogram()+
+  geom_vline(xintercept = champ_BARTHAG, color = 'red')
+```
+
+```{r}
+bball2 <- bball
+bball2$POSTSEASON[bball2$POSTSEASON == 'R64'] <- 1
+bball2$POSTSEASON[bball2$POSTSEASON == 'R68'] <- 1
+bball2$POSTSEASON[bball2$POSTSEASON == 'R32'] <- 2
+bball2$POSTSEASON[bball2$POSTSEASON == 'S16'] <- 3
+bball2$POSTSEASON[bball2$POSTSEASON == 'E8'] <- 4
+bball2$POSTSEASON[bball2$POSTSEASON == 'F4'] <- 5
+bball2$POSTSEASON[bball2$POSTSEASON == '2ND'] <- 6
+bball2$POSTSEASON[bball2$POSTSEASON == 'Champions'] <- 7
+bball2$POSTSEASON[bball2$POSTSEASON == 'NA'] <- 0
+bball2$POSTSEASON[bball2$POSTSEASON == 'N/A'] <- 0
+bball2$POSTSEASON[is.na(bball2$POSTSEASON)] <- 0
+bball2$POSTSEASON <- as.numeric(bball2$POSTSEASON)
+bball2$SEED[is.na(bball2$SEED)] <- "N/A"
+bball2
+#saveRDS(bball2, "bball2.rds")
+#bball4 <- bball2
+#bball4$SEED <- as.factor(bball4$SEED)
+#bball4$POSTSEASON <- as.factor(bball4$POSTSEASON)
+```
+
+```{r}
+model1 <- lm(POSTSEASON ~ ADJOE + ADJDE + WAB + BARTHAG + SEED, data = bball2)
+summary(model1)
+model2 <- lm(POSTSEASON ~ ADJOE + ADJDE + WAB + BARTHAG, data = bball2)
+summary(model2)
+```
+```{r}
+bball4 <- bball2 %>%
+  select(TEAM, ADJOE, ADJDE, BARTHAG, WAB, SEED, POSTSEASON, YEAR)
+bball4
+```
+
+```{r}
+msutest <- data.frame(TEAM = c('Michigan', 'Syracuse', 'MSU'),
+                      ADJOE = c(121.5, 111.9, 119.9),
+                      ADJDE = c(93.7, 93.6, 91),
+                      BARTHAG = c(.9522, 0.8857, 0.9597),
+                      WAB = c(6.2, -0.3, 10.7),
+                      SEED = c('4', '10', '2'))
+msutest
+```
+
+
+```{r}
+# Michigan got eliminated in the 6th round in 2018
+# Syracuse got eliminated in the 5th round in 2016
+# MSU got eliminated in the 5th round in 2019
+predict(model1, newdata = msutest, interval = "prediction")
+```
+
+
+```{r}
+bracket_data <- data.frame(TEAM = c('UConn','Stetson', 'FAU', 'Northwestern', 
+                                    'San Diego State', 'UAB', 'Auburn', 'Yale',
+                                    'BYU', 'Duquesne', 'Illinois', 
+                                    'Morehead State', 'Washington State', 
+                                    'Drake', 'Iowa State', 'South Dakota State',
+                                    'North Carolina', 'Howard', 'Wagner', 
+                                    'Mississippi State', 'Michigan State', 
+                                    'St.Marys', 'Grand Canyon', 'Alabama', 
+                                    'Charleston', 'Clemson', 'New Mexico', 
+                                    'Baylor', 'Colgate', 'Dayton', 'Nevada', 
+                                    'Arizona', 'Long Beach State', 'Houston', 
+                                    'Longwood', 'Nebraska', 'Texas A&M', 
+                                    'Wisconsin', 'James Madison', 'Duke', 
+                                    'Vermont', 'Texas Tech', 'NC State', 
+                                    'Kentucky', 'Oakland', 'Florida', 
+                                    'Colorado', 'Boise State', 'Marquette', 
+                                    'Western Kentucky', 'Purdue', 'Grambling', 
+                                    'Montana State', 'Utah State', 'TCU', 
+                                    'Gonzaga', 'McNeese', 'Kansas', 'Samford', 
+                                    'South Carolina', 'Oregon', 'Creighton', 
+                                    'Akron', 'Texas', 'Colorado State', 
+                                    'Virginia', 'Tennessee', 'Saint Peters'),
+                      ADJOE = c(127, 108.2, 117.3, 117.2, 111.5, 112.7, 120.6, 
+                                109.8, 120.6, 106.3, 124.6, 106.6, 112.8, 114.8,
+                                113.6, 107.5, 116.8, 104.5, 95, 112.6, 112.8, 
+                                115.8, 111.1, 125.1, 113.3, 116.7, 114.8, 122.2,
+                                102.3, 117.4, 115, 121.5, 105.4, 119.2, 103.9, 
+                                115.7, 115, 119.2, 111.9, 120.8, 104.5, 117.5, 
+                                114, 123, 107.8, 119.6, 117.2, 114, 118.9, 
+                                105.2, 126.3, 97.7, 102.9, 114.1, 114.5, 121.2, 
+                                111.3, 113.5, 111.7, 114.4, 113.3, 120.6, 105, 
+                                119, 113.8, 104.6, 115.6, 96.8),
+                      ADJDE = c(93.5, 113.9, 103, 99.2, 93.8, 106.3, 92, 100, 
+                                99, 96.1, 100.5, 103.4, 96.6, 100.1, 86.5, 
+                                104.4, 93.2, 112.9, 105, 94.9, 93.3, 93.6, 99.8,
+                                102, 105.2, 99.3, 99.5, 99.9, 101.8, 100.6, 98, 
+                                93.6, 107.9, 85.5, 104.8, 95.6, 98.9, 98.3, 
+                                100.4, 96.8, 98.7, 98.4, 101.1, 102.2, 104.6, 
+                                99.3, 98, 97.8, 94.6, 101.8, 94.8, 106, 105.8, 
+                                100.3, 97.1, 98.6, 101.3, 92.7, 102.4, 98.8, 
+                                99.5, 96.4, 101.5, 98.2, 98.1, 92, 91.3, 100.1),
+                      BARTHAG = c(.9713, .3559, .8165, .8717, .8792, .6632, 
+                                  .9574, .7441, .9069, .7609, .9220, .5890, 
+                                  .8558, .8285, .9583, .5833, .9306, .2910, 
+                                  .2399, .8772, .8983, .9199, .7733, .9129, 
+                                  .7015, .8647, .8930, .9105, .5123, .8550, 
+                                  .8631, .9526, .4313, .9786, .4760, .8998, 
+                                  .8500, .9022, .7778, .9272, .6594, .8847, 
+                                  .7982, .8936, .5851, .8953, .8866, .8539, 
+                                  .9330, .5934, .9645, .2804, .4189, .8147, 
+                                  .8694, .9150, .7517, 0.9115, .7315, .8425, 
+                                  .8152, .9289, .5957, .9008, .8461, .8150, 
+                                  .9384, .4035),
+                      WAB = c(11.3, -6.8, 1.2, 1.5, 2.6, -2.7, 5.5, -2.5, 2.9,
+                              -1.8, 5.4, -3.4, 1.9, 1.7, 6.9, -7.4, 6.6, -12.1,
+                              -11.7, 0.8, 0.2, 1.4, 1.3, 3.4, -1.6, 0.9, 1.7, 
+                              5.1, -4.1, 2.6, 2.7, 4.9, -8.1, 10.6, -8.6, 2.4, 
+                              .25, 3.6, 1.5, 3.3, -1.2, 3.4, -0.6, 2.9, -4.2, 3,
+                              1.7, 0.9, 6.5, -6.6, 11, -8, -12.6, 3.3, 1.3, 2.5,
+                              0.7, 4.3, .06, 4.7, 1.4, 4.4, -4.5, 1.2, 1.4, 1.2,
+                              5.8, -8.8),
+                      SEED = c('1', '16', '8', '9', '5', '12', '4', '13', '6',
+                               '11', '3', '14', '7', '10', '2', '15', '1', '16',
+                               '16', '8', '9', '5', '12', '4', '13', '6', '11',
+                               '3', '14', '7', '10', '2', '15', '1', '16', '8',
+                               '9', '5', '12', '4', '13', '6', '11', '3', '14',
+                               '7', '10', '10', '2', '15', '1', '16', '16', '8',
+                               '9', '5', '12', '4', '13', '6', '11', '3', '14', 
+                               '7', '10', '10', '2', '15'))
+bracket_data
+```
+
+```{r}
+bracket_data$prediction <- predict(model1, newdata = bracket_data)
+bracket_data$prediction2 <- predict(model2, newdata = bracket_data)
+bracket_data
+```
+
+
+
+```{r}
+everything_model <- lm(POSTSEASON ~ G + W + ADJOE + ADJDE + BARTHAG + EFG_O + 
+                         EFG_D + TOR + TORD + ORB + DRB + FTR + FTRD + X2P_O + 
+                         X2P_D + X3P_O + X3P_D + ADJ_T + WAB + SEED, 
+                       data = bball2)
+summary(everything_model)
+```
+
+
+
+```{r}
+library(caret)
+bball5 <- bball2 %>%
+  filter(POSTSEASON != 0)
+bball5$predictions <- round(predict(model2, bball5))
+bball5$predictions[bball5$predictions == 0] <- 1
+bball5$predictions <- as.factor(bball5$predictions)
+bball5$POSTSEASON <- as.factor(bball5$POSTSEASON)
+
+confusionMatrix(bball5$predictions, bball5$POSTSEASON)
+```
+

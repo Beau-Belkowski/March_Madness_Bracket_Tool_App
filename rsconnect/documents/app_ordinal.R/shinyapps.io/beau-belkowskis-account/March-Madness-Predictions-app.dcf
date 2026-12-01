@@ -1,0 +1,13 @@
+name: March-Madness-Predictions-app
+title: March-Madness-Predictions-app
+username: beau-belkowskis-account
+account: beau-belkowskis-account
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 11798686
+bundleId: 8510962
+url: https://beau-belkowskis-account.shinyapps.io/March-Madness-Predictions-app/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
+ignoredFiles: .RData|bball2.rds|cbb.csv|HO project stuff.Rmd|March_Madness/app_ordinal.R|March_Madness/app.R|March_Madness/data/bball2.rds|ordinal.Rmd

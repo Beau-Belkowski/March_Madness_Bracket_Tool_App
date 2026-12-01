@@ -1,0 +1,93 @@
+---
+title: "Ordinal Logistic Regression"
+author: "Andriana Manousidaki"
+date: "2024-04-04"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Libraries
+
+```{r}
+require(foreign)
+require(ggplot2)
+require(MASS)
+require(Hmisc)
+require(reshape2)
+```
+
+
+
+```{r}
+bball <- read.csv("cbb.csv")
+```
+
+```{r}
+
+bball$POSTSEASON[bball$POSTSEASON == 'NA'] <- 'Not_in_MM'
+bball$POSTSEASON[bball$POSTSEASON == 'N/A'] <- 'Not_in_MM'
+bball$POSTSEASON[is.na(bball$POSTSEASON)] <- 'Not_in_MM'
+bball$POSTSEASON <- factor(bball$POSTSEASON,
+                           levels = c('Not_in_MM',
+                                      'R68' , 'R64',
+                                      'R32','S16',
+                                      'E8', 'F4',
+                                      '2ND', 'Champions'))
+
+bball$SEED[is.na(bball$SEED)] <- "N/A"
+bball$SEED <- as.factor(bball$SEED)
+```
+
+```{r}
+ordinal_model <- polr(POSTSEASON ~ ADJOE + ADJDE + WAB + BARTHAG + SEED, data = bball, Hess=TRUE)
+
+## view a summary of the model
+summary(ordinal_model)
+```
+
+```{r}
+(ctable <- coef(summary(ordinal_model)))
+p <- pnorm(abs(ctable[, "t value"]), lower.tail = FALSE) * 2
+
+## combined table
+(ctable <- cbind(ctable, "p value" = p))
+```
+
+```{r}
+#MLE ci
+#(ci <- confint(ordinal_model))
+
+# Normal CI
+confint.default(ordinal_model)
+```
+
+```{r}
+newdat <- bball[,c('POSTSEASON','ADJOE', 'ADJDE', 'WAB', 'BARTHAG', 'SEED')]
+
+newdat <- cbind(newdat, predict(ordinal_model, newdat, type = "probs"))
+
+```
+
+```{r}
+lnewdat <- melt(newdat[,-1], id.vars = c('ADJOE', 'ADJDE', 'WAB', 'BARTHAG', 'SEED'),
+  variable.name = "Round_of_Elimination", value.name="Probability")
+lnewdat$Probability <- round(lnewdat$Probability , digits = 8)
+## view first few rows
+head(lnewdat)
+```
+
+```{r}
+newdat <- cbind(newdat, predict(ordinal_model, newdat))
+
+newdat[1,]
+```
+
+```{r}
+library(caret)
+
+confusionMatrix(newdat$`predict(ordinal_model, newdat)`, newdat$POSTSEASON)
+
+```
